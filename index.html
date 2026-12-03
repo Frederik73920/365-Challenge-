@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>365 Challenge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:#f5f5f5;font-family:Arial,sans-serif;padding:22px}
+main{max-width:520px;margin:auto}
+h1{text-align:center;font-size:30px;margin-bottom:12px}
+.sub{text-align:center;color:#aaa}
+.card{background:#1d1f25;border:1px solid #30323a;border-radius:18px;padding:18px;margin:16px 0}
+.quote-card{background:linear-gradient(145deg,#28233f,#1d1f25);border:1px solid #514579;border-radius:20px;padding:22px 18px;margin:12px 0 20px;text-align:center}
+.quote{font-size:21px;line-height:1.4;font-weight:bold;color:#d4cbff;margin:0}
+.quote-label{font-size:11px;letter-spacing:2px;color:#aaa;margin:12px 0 0}
+.big{text-align:center;font-size:48px;font-weight:bold;margin:8px}
+.muted{color:#aaa}
+button{background:#8b75ff;color:white;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:bold;width:100%;margin-top:12px}
+.task{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #333}
+.task input{width:22px;height:22px;accent-color:#8b75ff}
+.statrow{display:flex;justify-content:space-between;margin:12px 0}
+.bar{height:10px;background:#333;border-radius:10px;overflow:hidden}
+.fill{height:100%;background:#8b75ff;width:0%}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{background:#30323a;border-radius:6px;padding:8px 0;text-align:center;font-size:12px}
+.done{background:#6c59d9}
+</style>
+</head>
+<body>
+<main>
+<h1>⚡ 365 CHALLENGE</h1>
+
+<div class="quote-card">
+<p class="quote" id="quote">“Discipline is choosing what you want most over what you want now.”</p>
+<p class="quote-label">DAILY MOTIVATION</p>
+</div>
+
+<p class="sub">Small progress. Big results.</p>
+
+<div class="card">
+<p class="muted" style="text-align:center">YOUR DAY</p>
+<div class="big" id="day">1 / 365</div>
+<div class="bar"><div class="fill" id="progress"></div></div>
+<p class="muted" style="text-align:center" id="percent">0% completed</p>
+</div>
+
+<div class="card">
+<h2>🎯 Today's mission</h2>
+<p id="mission">Read 10 pages in your book.</p>
+<div class="task"><input type="checkbox" id="read"><label for="read">Read 10 pages</label></div>
+<div class="task"><input type="checkbox" id="exercise"><label for="exercise">Complete today's activity</label></div>
+<div class="task"><input type="checkbox" id="water"><label for="water">Remember breaks and water</label></div>
+<button onclick="completeDay()">Save today's progress</button>
+<p class="muted" id="message" style="text-align:center"></p>
+</div>
+
+<div class="card">
+<h2>📊 Your statistics</h2>
+<div class="statrow"><span>Days completed</span><b id="completed">0</b></div>
+<div class="statrow"><span>Streak 🔥</span><b id="streak">0 days</b></div>
+<div class="statrow"><span>Pages read</span><b id="pages">0</b></div>
+<div class="statrow"><span>Best streak</span><b id="best">0 days</b></div>
+</div>
+
+<div class="card">
+<h2>🏆 Achievements</h2>
+<p id="achievements">🔒 First day – complete your first day.</p>
+</div>
+
+<div class="card">
+<h2>📅 Calendar</h2>
+<p class="muted">Days marked in purple are completed.</p>
+<div class="grid" id="calendar"></div>
+</div>
+</main>
+
+<script>
+const KEY="challenge365_v1";
+let data=JSON.parse(localStorage.getItem(KEY)||"{}");
+if(!data.done)data.done=[];
+if(!data.checks)data.checks={};
+if(!data.start)data.start=new Date().toISOString().slice(0,10);
+
+const quotes=[
+"Discipline is choosing what you want most over what you want now.",
+"Small steps every day lead to big changes.",
+"Don't stop when you're tired. Stop when you're done.",
+"Your future is created by what you do today.",
+"Progress, not perfection.",
+"Make yourself proud.",
+"One day or day one. You decide.",
+"Consistency beats motivation.",
+"Work hard in silence. Let your progress speak.",
+"Believe in the effort you put in.",
+"Great things take time. Keep going.",
+"Be stronger than your excuses.",
+"Every day is another chance to improve.",
+"Focus on the goal, not the obstacles."
+];
+
+function dayNumber(){
+ const start=new Date(data.start+"T00:00:00");
+ const today=new Date();
+ today.setHours(0,0,0,0);
+ return Math.min(365,Math.max(1,Math.floor((today-start)/86400000)+1));
+}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+function render(){
+ const day=dayNumber();
+ const done=data.done.length;
+
+ document.getElementById("day").textContent=day+" / 365";
+ document.getElementById("progress").style.width=(done/365*100)+"%";
+ document.getElementById("percent").textContent=Math.round(done/365*100)+"% completed";
+ document.getElementById("completed").textContent=done;
+ document.getElementById("pages").textContent=done*10;
+
+ document.getElementById("quote").textContent=
+ "“"+quotes[(day-1)%quotes.length]+"”";
+
+ let streak=0,best=0,current=0;
+
+ for(let i=1;i<=365;i++){
+  if(data.done.includes(i)){
+   current++;
+   best=Math.max(best,current);
+  }else{
+   current=0;
+  }
+ }
+
+ for(let i=day;i>=1&&data.done.includes(i);i--){
+  streak++;
+ }
+
+ if(!data.done.includes(day)){
+  for(let i=day-1;i>=1&&data.done.includes(i);i--){
+   streak++;
+  }
+ }
+
+ document.getElementById("streak").textContent=streak+" days";
+ document.getElementById("best").textContent=best+" days";
+
+ const checks=data.checks[day]||[];
+
+ ["read","exercise","water"].forEach(id=>{
+  document.getElementById(id).checked=checks.includes(id);
+ });
+
+ document.getElementById("mission").textContent=
+ (day%7===2||day%7===5)
+ ?"Read 10 pages and do a gentle strength session if you feel up to it."
+ :"Read 10 pages and use the day for recovery or an activity you enjoy.";
+
+ document.getElementById("achievements").innerHTML=
+ (done>=1?"🏅 First day completed":"🔒 First day – complete your first day.")+
+ (done>=7?"<br>🏅 7 days completed":"<br>🔒 7 days completed")+
+ (done>=30?"<br>🏅 30 days completed":"<br>🔒 30 days completed")+
+ (done>=100?"<br>🏅 100 days completed":"<br>🔒 100 days completed");
+
+ const cal=document.getElementById("calendar");
+ cal.innerHTML="";
+
+ for(let i=1;i<=365;i++){
+  let el=document.createElement("div");
+  el.className="day"+(data.done.includes(i)?" done":"");
+  el.textContent=i;
+  cal.appendChild(el);
+ }
+}
+
+function completeDay(){
+ const day=dayNumber();
+
+ const checks=["read","exercise","water"].filter(id=>
+  document.getElementById(id).checked
+ );
+
+ data.checks[day]=checks;
+
+ if(checks.includes("read")&&checks.includes("water")){
+  if(!data.done.includes(day))data.done.push(day);
+  document.getElementById("message").textContent=
+  "Great work! Today's progress has been saved 🎉";
+ }else{
+  document.getElementById("message").textContent=
+  "Check off reading and water to complete the day.";
+ }
+
+ save();
+ render();
+}
+
+render();
+</script>
+</body>
+</html>
